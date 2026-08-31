@@ -5,6 +5,7 @@ $sidebar_items = array(
     array('key' => 'licenses',     'label' => '🔑 Licenses',     'url' => 'licenses.php'),
     array('key' => 'endpoints',    'label' => '🌐 Endpoints',    'url' => 'endpoints.php'),
     array('key' => 'games',        'label' => '🎮 Games',        'url' => 'games.php'),
+    array('key' => 'connect-guide','label' => '🔌 Connect Guide', 'url' => 'connect-guide.php'),
     array('key' => 'users',        'label' => '👥 Users',        'url' => 'users.php'),
     array('key' => 'logs',         'label' => '📋 Logs',         'url' => 'logs.php'),
     array('key' => 'settings',     'label' => '⚙️ Settings',     'url' => 'settings.php'),
