@@ -1,0 +1,31 @@
+# © 2026 Panxcz & Freebuff
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Protect sensitive files
+    RewriteRule ^config\.php$ - [F,L]
+    RewriteRule ^includes/ - [F,L]
+
+    # API router: route unknown /api/* to api/index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^api/(.+)$ api/index.php?path=/$1 [QSA,L]
+</IfModule>
+
+# Deny direct access to sensitive files
+<FilesMatch "^(config\.php|includes\.php)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy strict-origin-when-cross-origin
+</IfModule>
+
+# Disable directory listing
+Options -Indexes

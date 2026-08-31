@@ -1,0 +1,51 @@
+/* © 2026 Panxcz & Freebuff — Login Styles */
+.login-page {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--bg-primary); position: relative; overflow: hidden;
+}
+.login-page::before {
+    content: ''; position: absolute; width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(0,255,136,.08), transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+}
+.login-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 40px; width: 100%;
+    max-width: 420px; position: relative; z-index: 1;
+    box-shadow: var(--shadow);
+}
+.login-brand {
+    text-align: center; margin-bottom: 32px;
+}
+.login-brand .brand-icon {
+    font-size: 48px; display: block; margin-bottom: 8px;
+    animation: float 3s ease-in-out infinite;
+}
+.login-brand h1 {
+    font-size: 22px; font-weight: 700; color: var(--text-primary);
+}
+.login-brand p {
+    font-size: 13px; color: var(--text-secondary); margin-top: 4px;
+}
+.login-form .form-group { margin-bottom: 20px; }
+.login-form input {
+    padding: 12px 16px; font-size: 14px;
+}
+.login-form .honeypot { position: absolute; left: -9999px; opacity: 0; }
+.login-form .btn-primary {
+    width: 100%; padding: 14px; font-size: 15px; font-weight: 600;
+    margin-top: 8px;
+}
+.login-error {
+    background: rgba(255,68,102,.1); border: 1px solid var(--danger);
+    border-radius: var(--radius); padding: 10px 14px; margin-bottom: 16px;
+    color: var(--danger); font-size: 13px; display: none;
+}
+.login-footer {
+    text-align: center; margin-top: 24px; font-size: 12px; color: var(--text-muted);
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
