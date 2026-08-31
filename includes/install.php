@@ -111,7 +111,6 @@ function run_install() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     ';
 
-    // Split and execute each statement
     $statements = array_filter(array_map('trim', explode(';', $sql)));
     foreach ($statements as $stmt) {
         if (!empty($stmt)) {
@@ -123,6 +122,7 @@ function run_install() {
     $defaults = array(
         'site_name'         => array('License Panel', 'text', 'Site name'),
         'site_version'      => array('1.0.0', 'text', 'App version'),
+        'server_name'       => array('EU Main', 'text', 'Server name shown in API responses'),
         'maintenance_mode'  => array('0', 'boolean', 'Maintenance mode toggle'),
         'default_expiry_days' => array('7', 'number', 'Default license expiry days'),
         'max_devices_per_license' => array('1', 'number', 'Default max devices'),

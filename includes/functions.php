@@ -26,11 +26,6 @@ function get_game_prefix($game_name) {
     return isset($map[$game_name]) ? $map[$game_name] : strtoupper(preg_replace('/[^A-Za-z]/', '', $game_name));
 }
 
-/**
- * Generate license key
- * Format: PREFIX-XXXXXX (short + clean)
- * Examples: ML-A3B4C5, FF-X7Y8Z2, PANXCZ-K9M2N4
- */
 function generate_license_key($prefix = '') {
     $chars = KEY_CHARSET;
     $len = strlen($chars);
@@ -45,10 +40,6 @@ function generate_license_key($prefix = '') {
     return $body;
 }
 
-/**
- * Validate license key format
- * Accepts: PREFIX-XXXXXX or XXXXXX (6-20 chars total)
- */
 function validate_license_format($key) {
     return (bool) preg_match('/^[A-Z2-9]{1,20}-[A-Z2-9]{6}$/', $key) || preg_match('/^[A-Z2-9]{6}$/', $key);
 }
@@ -65,22 +56,258 @@ function is_license_expired_row($row) {
     return strtotime($row['expires_at']) < time();
 }
 
+/* ═══════════════════════════════════════════════════════ */
+/* ── MD5 Seal + Token + Feature Flags (NEW) ──          */
+/* ═══════════════════════════════════════════════════════ */
+
+/**
+ * Generate MD5 seal for client validation
+ * Seal = md5(license + device + timestamp + secret)
+ */
+function generate_seal($license = '', $device = '') {
+    $secret = SECRET_KEY;
+    $ts = time();
+    $raw = $license . $device . $ts . $secret;
+    return md5($raw);
+}
+
+/**
+ * Generate session token per request
+ * Format: PREFIX-XXXXXXXX-XXXXXXXX
+ */
+function generate_token($license = '', $prefix = '') {
+    if (empty($prefix)) {
+        $prefix = 'SYS';
+    }
+    $prefix = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $prefix), 0, 4));
+    $part1 = strtoupper(bin2hex(random_bytes(4)));
+    $part2 = strtoupper(bin2hex(random_bytes(4)));
+    return $prefix . '-' . $part1 . '-' . $part2;
+}
+
+/**
+ * Generate random number (timestamp-based)
+ */
+function generate_rng() {
+    return (int) (time() + rand(1000, 9999));
+}
+
+/**
+ * Build feature flags map (on/off per feature)
+ * VIP = all ON, Basic/trial = some OFF
+ */
+function build_feature_flags($features, $tier = 'standard') {
+    /* All known mod features */
+    $all_features = array(
+        'drone_zoom', 'fly', 'steal', 'esp_hero', 'auto_aim', 'map_hack',
+        'wallHack', 'speedHack', 'noCooldown', 'autoWin', 'roomInfo',
+        'ESP', 'ITEMS', 'AIM', 'BULLETTRACK', 'FLOATING', 'MEMORY', 'SETTING', 'ANTICRACK',
+        'ESP_TELE', 'MAGIC_BULLET', 'RECOIL', 'RUSH', 'SMOKE', 'GYRO',
+    );
+
+    $flags = array();
+    foreach ($all_features as $f) {
+        $flags[$f] = in_array($f, $features) ? 'on' : 'off';
+    }
+
+    /* VIP gets everything ON */
+    if ($tier === 'vip' || $tier === 'unlimited') {
+        foreach ($flags as &$v) { $v = 'on'; }
+        unset($v);
+    }
+
+    return $flags;
+}
+
+/**
+ * Format date as DD-Mon-YYYY HH:MM (for binary compatibility)
+ * Example: 04-Sep-2026 19:17
+ */
+function format_date_pretty($date = null) {
+    if (!$date) $date = date('Y-m-d H:i:s');
+    $ts = is_numeric($date) ? (int)$date : strtotime($date);
+    return date('d-M-Y H:i', $ts);
+}
+
+/**
+ * Format date as DD - Mon - YYYY HH:MM:SS (MLBB style)
+ * Example: 03 - Sep - 2030 12:00:00
+ */
+function format_date_mlbb($date = null) {
+    if (!$date) $date = date('Y-m-d H:i:s');
+    $ts = is_numeric($date) ? (int)$date : strtotime($date);
+    return date('d - M - Y H:i:s', $ts);
+}
+
+/**
+ * Build game-specific success response
+ * Supports: PUBGM, MLBB, Generic
+ */
+function build_game_response($license_row, $device_id, $game_name = '', $format = 'generic') {
+    $key = $license_row['license_key'];
+    $tier = $license_row['tier'];
+    $expires = $license_row['expires_at'] ?: date('Y-m-d H:i:s', time() + 86400 * 365);
+    $features = get_tier_features($tier);
+    if (!empty($license_row['custom_features'])) {
+        $custom = json_decode($license_row['custom_features'], true);
+        if (is_array($custom)) $features = $custom;
+    }
+
+    $seal = generate_seal($key, $device_id);
+    $token = generate_token($key, get_game_prefix($game_name ?: $tier));
+    $rng = generate_rng();
+    $flags = build_feature_flags($features, $tier);
+    $prefix = get_game_prefix($game_name);
+    $now = format_date_pretty();
+    $expired = format_date_mlbb($expires);
+    $devices_used = count_active_devices($license_row['id']);
+
+    if ($format === 'pubgm') {
+        /* ── PUBG Mobile format ── */
+        return array(
+            'status' => true,
+            'data'   => array(
+                'servername'  => get_setting('server_name', 'EU Main'),
+                'modname'     => ' ',
+                'mod_status'  => '',
+                'credit'      => 'ONLINE MOD',
+                'token'       => md5($key . $device_id . $rng),
+                'exdate'      => format_date_pretty($expires),
+                'EXP'         => format_date_pretty($expires),
+                'ESP'         => $flags['ESP'] ?? 'on',
+                'ITEMS'       => $flags['ITEMS'] ?? 'on',
+                'AIM'         => $flags['AIM'] ?? 'on',
+                'BULLETTRACK' => $flags['BULLETTRACK'] ?? 'off',
+                'FLOATING'    => $flags['FLOATING'] ?? 'off',
+                'MEMORY'      => $flags['MEMORY'] ?? 'off',
+                'SETTING'     => $flags['SETTING'] ?? 'off',
+                'ANTICRACK'   => 'on',
+                'rng'         => $rng,
+            ),
+        );
+
+    } elseif ($format === 'mlbb') {
+        /* ── MLBB format ── */
+        return array(
+            'ok'      => true,
+            'status'  => true,
+            'reason'  => 'success',
+            'seal'    => $seal,
+            'data'    => array(
+                'Datte'     => $now,
+                'server'    => array('name' => get_setting('server_name', 'EU Main'), 'code' => strtolower(str_replace(' ', '-', get_setting('server_name', 'EU Main')))),
+                'instance'  => get_setting('server_name', 'EU Main'),
+                'key'       => array(
+                    'expiresAt'   => (int) strtotime($expires) * 1000,
+                    'uses'        => 1,
+                    'maxUses'     => 0,
+                    'maxDevices'  => (int) $license_row['max_devices'],
+                    'devicesCount'=> $devices_used,
+                ),
+                'token'     => $token,
+                'rng'       => $rng,
+                'tittle'    => strtoupper($prefix ?: 'GAME'),
+                'expired'   => $expired,
+                'features'  => $flags,
+            ),
+            'token'   => $token,
+            'rng'     => $rng,
+            'tittle'  => strtoupper($prefix ?: 'GAME'),
+            'expired' => $expired,
+            'features'=> $flags,
+        );
+
+    } else {
+        /* ── Generic format ── */
+        return array(
+            'ok'     => true,
+            'status'=> 'success',
+            'message'=> 'connected',
+            'seal'   => $seal,
+            'server' => array(
+                'name' => get_setting('server_name', 'EU Main'),
+                'code' => strtolower(str_replace(' ', '-', get_setting('server_name', 'EU Main'))),
+            ),
+            'key'    => array(
+                'expiresAt'   => (int) strtotime($expires) * 1000,
+                'uses'        => 1,
+                'maxUses'     => 0,
+                'maxDevices'  => (int) $license_row['max_devices'],
+                'devicesCount'=> $devices_used,
+            ),
+            'features' => $flags,
+            'hookUrl' => '',
+            'token'   => $token,
+            'rng'     => $rng,
+        );
+    }
+}
+
+/**
+ * Build game-specific error response
+ */
+function build_error_response($reason = 'UNKNOWN', $format = 'generic') {
+    $seal = md5(SECRET_KEY . time());
+
+    if ($format === 'pubgm') {
+        return array('status' => false, 'reason' => $reason);
+
+    } elseif ($format === 'mlbb') {
+        return array(
+            'ok'      => false,
+            'status'  => false,
+            'reason'  => $reason,
+            'seal'    => $seal,
+            'data'    => array(),
+        );
+
+    } else {
+        return array(
+            'ok'     => false,
+            'status'=> false,
+            'reason' => $reason,
+            'error'  => $reason,
+            'message'=> $reason,
+            'seal'   => $seal,
+            'data'   => array(),
+        );
+    }
+}
+
+/**
+ * Map internal error codes to user-friendly reasons
+ */
+function get_error_reason($error_code) {
+    $map = array(
+        'INVALID_LICENSE' => 'MEMBER KEY NOT REGISTERED',
+        'EXPIRED'         => 'License expired: ' . date('d-M-Y H:i:s'),
+        'BANNED'          => 'Key banned',
+        'INACTIVE'        => 'Key inactive',
+        'DEVICE_LIMIT'    => 'HWID tidak cocok',
+        'MAINTENANCE'     => 'Server is offline',
+        'RATE_LIMIT'      => 'Rate limit exceeded',
+        'BAD_REQUEST'     => 'USER OR GAME NOT REGISTERED',
+    );
+    return isset($map[$error_code]) ? $map[$error_code] : 'UNKNOWN ERROR';
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ── Core Connect (unchanged) ──                         */
+/* ═══════════════════════════════════════════════════════ */
+
 function connect_license($key, $device_id, $meta = array()) {
     $db = db();
 
-    // Check maintenance
     $maint = get_setting('maintenance_mode', '0');
     if ($maint === '1') {
         return array('status' => 'error', 'error_code' => 'MAINTENANCE', 'message' => 'Server is under maintenance');
     }
 
-    // Rate limit
     $rl = get_setting('api_rate_limit', '60');
     if (!rate_limit_check('connect:' . client_ip(), (int)$rl, 60)) {
         return array('status' => 'error', 'error_code' => 'RATE_LIMIT', 'message' => 'Rate limit exceeded. Try again later.');
     }
 
-    // Validate format
     if (!validate_license_format($key)) {
         return array('status' => 'error', 'error_code' => 'INVALID_LICENSE', 'message' => 'Invalid license key format');
     }
@@ -100,21 +327,17 @@ function connect_license($key, $device_id, $meta = array()) {
         return array('status' => 'error', 'error_code' => 'EXPIRED', 'message' => 'This license has expired');
     }
 
-    // Device binding
     $license_id = (int) $row['id'];
     $max_devices = (int) $row['max_devices'];
 
-    // Check if device already bound
     $stmt = $db->prepare('SELECT id FROM devices WHERE license_id = ? AND device_id = ?');
     $stmt->execute(array($license_id, $device_id));
     $existing = $stmt->fetch();
 
     if ($existing) {
-        // Already bound — update last_seen
         $stmt = $db->prepare('UPDATE devices SET last_seen = NOW(), is_active = 1, ip_address = ? WHERE id = ?');
         $stmt->execute(array(client_ip(), $existing['id']));
     } else {
-        // Check device limit
         $stmt = $db->prepare('SELECT COUNT(*) AS cnt FROM devices WHERE license_id = ? AND is_active = 1');
         $stmt->execute(array($license_id));
         $count = (int) $stmt->fetch()['cnt'];
@@ -123,27 +346,19 @@ function connect_license($key, $device_id, $meta = array()) {
             return array('status' => 'error', 'error_code' => 'DEVICE_LIMIT', 'message' => 'Device limit reached (' . $max_devices . ' max)');
         }
 
-        // Bind new device
         $stmt = $db->prepare('INSERT INTO devices (license_id, device_id, device_name, ip_address, last_seen) VALUES (?, ?, ?, ?, NOW())');
         $stmt->execute(array($license_id, $device_id, $meta['device_name'] ?? null, client_ip()));
     }
 
-    // Update license last_used
     $stmt = $db->prepare('UPDATE licenses SET last_used = NOW() WHERE id = ?');
     $stmt->execute(array($license_id));
 
-    // Get features from tier
     $features = get_tier_features($row['tier']);
-
-    // Custom features override
     if (!empty($row['custom_features'])) {
         $custom = json_decode($row['custom_features'], true);
-        if (is_array($custom)) {
-            $features = $custom;
-        }
+        if (is_array($custom)) { $features = $custom; }
     }
 
-    // Count active devices
     $stmt = $db->prepare('SELECT COUNT(*) AS cnt FROM devices WHERE license_id = ? AND is_active = 1');
     $stmt->execute(array($license_id));
     $devices_used = (int) $stmt->fetch()['cnt'];
@@ -264,13 +479,12 @@ function client_ip() {
     return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 }
 
-/* ── Rate Limit (session-based) ── */
+/* ── Rate Limit ── */
 function rate_limit_check($bucket, $limit, $window_seconds) {
     $now = time();
     if (!isset($_SESSION['rate_limit'][$bucket])) {
         $_SESSION['rate_limit'][$bucket] = array();
     }
-    // Clean old entries
     $_SESSION['rate_limit'][$bucket] = array_filter($_SESSION['rate_limit'][$bucket], function ($t) use ($now, $window_seconds) {
         return ($now - $t) < $window_seconds;
     });
@@ -285,6 +499,11 @@ function rate_limit_check($bucket, $limit, $window_seconds) {
 function render_template($body, $vars = array()) {
     $latest_ver = '1.0.0';
     try { $latest_ver = get_setting('site_version', '1.0.0'); } catch (Exception $e) { /* no db */ }
+
+    $seal = $vars['seal'] ?? generate_seal($vars['license'] ?? '', $vars['device_id'] ?? '');
+    $token = $vars['token'] ?? generate_token($vars['license'] ?? '', 'SYS');
+    $rng = $vars['rng'] ?? generate_rng();
+
     $placeholders = array(
         '{server_time}'     => date('c'),
         '{tier}'            => $vars['tier'] ?? '',
@@ -309,6 +528,14 @@ function render_template($body, $vars = array()) {
         '{max_devices}'     => $vars['max_devices'] ?? '1',
         '{devices_used}'    => $vars['devices_used'] ?? '0',
         '{devices_remaining}' => $vars['devices_remaining'] ?? '0',
+        /* NEW: seal + token + rng */
+        '{seal}'            => $seal,
+        '{token}'           => $token,
+        '{rng}'             => (string) $rng,
+        '{expire_date}'     => format_date_pretty($vars['expires_at'] ?? null),
+        '{expire_date_mlbb}'=> format_date_mlbb($vars['expires_at'] ?? null),
+        '{server_name}'     => get_setting('server_name', 'EU Main'),
+        '{now_date}'        => format_date_pretty(),
     );
     return str_replace(array_keys($placeholders), array_values($placeholders), $body);
 }

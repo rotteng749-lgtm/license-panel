@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $keys = array('site_name', 'site_version', 'maintenance_mode', 'default_expiry_days',
+    $keys = array('site_name', 'site_version', 'server_name', 'maintenance_mode', 'default_expiry_days',
         'max_devices_per_license', 'api_rate_limit', 'allow_registration', 'webhook_url',
         'download_url', 'latest_version', 'min_version', 'support_url',
         'upload_max_size', 'upload_base_url');
@@ -60,6 +60,11 @@ require_once 'includes/header.php';
             <div class="form-group">
                 <label>Site Version</label>
                 <input type="text" name="site_version" value="<?php echo htmlspecialchars($settings['site_version']['setting_value'] ?? '1.0.0', ENT_QUOTES, 'UTF-8'); ?>">
+            </div>
+            <div class="form-group">
+                <label>Server Name (API responses)</label>
+                <input type="text" name="server_name" value="<?php echo htmlspecialchars($settings['server_name']['setting_value'] ?? 'EU Main', ENT_QUOTES, 'UTF-8'); ?>" placeholder="EU Main">
+                <small class="text-muted">Shown in server name field of API responses</small>
             </div>
         </div>
 
