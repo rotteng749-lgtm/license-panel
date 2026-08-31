@@ -9,18 +9,16 @@ define('KEY_CHARSET', 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
 function generate_license_key() {
     $chars = KEY_CHARSET;
     $len = strlen($chars);
-    $key = '';
-    for ($i = 0; $i < 29; $i++) {
-        if ($i > 0 && $i % 6 === 0 && $i < 28) {
-            $key .= '-';
-        } elseif ($i === 5 || $i === 11 || $i === 17 || $i === 23) {
-            $key .= '-';
-        } else {
+    $segments = array();
+    for ($s = 0; $s < 5; $s++) {
+        $seg = '';
+        for ($c = 0; $c < 5; $c++) {
             $randomByte = random_bytes(1);
-            $key .= $chars[ord($randomByte) % $len];
+            $seg .= $chars[ord($randomByte) % $len];
         }
+        $segments[] = $seg;
     }
-    return $key;
+    return implode('-', $segments);
 }
 
 function validate_license_format($key) {
@@ -257,6 +255,8 @@ function rate_limit_check($bucket, $limit, $window_seconds) {
 
 /* ── Template Renderer ── */
 function render_template($body, $vars = array()) {
+    $latest_ver = '1.0.0';
+    try { $latest_ver = get_setting('site_version', '1.0.0'); } catch (Exception $e) { /* no db */ }
     $placeholders = array(
         '{server_time}'     => date('c'),
         '{tier}'            => $vars['tier'] ?? '',
@@ -269,7 +269,7 @@ function render_template($body, $vars = array()) {
         '{game_name}'       => $vars['game_name'] ?? '',
         '{tool_name}'       => $vars['tool_name'] ?? '',
         '{force_update}'    => $vars['force_update'] ?? 'false',
-        '{latest_version}'  => $vars['latest_version'] ?? get_setting('site_version', '1.0.0'),
+        '{latest_version}'  => $vars['latest_version'] ?? $latest_ver,
         '{min_version}'     => $vars['min_version'] ?? '1.0.0',
         '{download_url}'    => $vars['download_url'] ?? '',
         '{message}'         => $vars['message'] ?? '',

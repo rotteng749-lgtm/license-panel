@@ -1,0 +1,5 @@
+test.db-shm
+test.db-wal
+test.db
+test.php
+test-integration.php
