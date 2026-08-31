@@ -50,6 +50,24 @@ license-panel/
 └── includes/                 # Shared PHP (db, functions, install, layout)
 ```
 
+## 🚀 Quick Start (Local Testing)
+
+```bash
+# 1. Start MySQL (if not running)
+sudo service mysql start
+
+# 2. Create database
+mysql -u root -e "CREATE DATABASE license_panel; CREATE USER 'license_user'@'localhost' IDENTIFIED BY 'pass123'; GRANT ALL ON license_panel.* TO 'license_user'@'localhost'; FLUSH PRIVILEGES;"
+
+# 3. Edit config.php with your DB credentials
+
+# 4. Start PHP server
+php -S 0.0.0.0:8080
+
+# 5. Visit http://localhost:8080
+# Auto-install creates tables + admin user
+```
+
 ## 🚀 Installation (InfinityFree)
 
 1. Upload all files to your InfinityFree hosting

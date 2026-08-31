@@ -7,9 +7,9 @@ if (basename($_SERVER['SCRIPT_FILENAME']) === 'config.php') {
 
 /* ── Database ── */
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'infinityfree_db');   // ← edit this
-define('DB_USER', 'your_if_user');      // ← edit this
-define('DB_PASS', 'your_if_pass');      // ← edit this
+define('DB_NAME', 'license_panel');
+define('DB_USER', 'license_user');
+define('DB_PASS', 'test_pass_123');
 
 /* ── App ── */
 define('APP_NAME', '🐙 License Panel');
