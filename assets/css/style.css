@@ -1,6 +1,5 @@
 /* © 2026 Panxcz & Freebuff — ✨ Waifu Dark Theme ✨ */
 :root {
-    /* ── Anime Color Palette ── */
     --bg-primary: #0d0b1a;
     --bg-secondary: #151028;
     --bg-card: #1a1535;
@@ -11,40 +10,31 @@
     --text-primary: #e8e0f0;
     --text-secondary: #a09bc0;
     --text-muted: #6b6590;
-
-    /* ── Sakura Pink ── */
     --accent: #ff6b9d;
     --accent-dim: #e85a8a;
     --accent-glow: rgba(255, 107, 157, 0.3);
-
-    /* ── Midnight Purple ── */
     --accent2: #a855f7;
     --accent2-glow: rgba(168, 85, 247, 0.3);
-
-    /* ── Sky Blue ── */
     --accent3: #38bdf8;
     --accent3-glow: rgba(56, 189, 248, 0.3);
-
-    /* ── Status Colors ── */
     --danger: #ff4466;
     --warning: #fbbf24;
     --success: #34d399;
     --info: #38bdf8;
-
-    /* ── Layout ── */
     --sidebar-width: 240px;
     --radius: 10px;
     --radius-lg: 16px;
     --shadow: 0 4px 30px rgba(168, 85, 247, 0.15);
     --shadow-glow: 0 0 20px rgba(255, 107, 157, 0.2);
-
-    /* ── Fonts ── */
     --font-ui: 'Inter', -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-    --font-cute: 'Inter', 'Noto Sans JP', sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+    scroll-behavior: smooth;
+}
 
 html, body {
     font-family: var(--font-ui);
@@ -53,7 +43,6 @@ html, body {
     font-size: 14px;
     line-height: 1.6;
     min-height: 100vh;
-    /* Subtle anime star bg */
     background-image:
         radial-gradient(ellipse at 10% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
         radial-gradient(ellipse at 90% 80%, rgba(255, 107, 157, 0.06) 0%, transparent 50%),
@@ -61,16 +50,193 @@ html, body {
     background-attachment: fixed;
 }
 
+/* ═══════════════════════════════════════════════════════ */
+/* ── PAGE ANIMATIONS ──                                  */
+/* ═══════════════════════════════════════════════════════ */
+
+/* ── Fade In Up (main content) ── */
+.content-area {
+    animation: fadeInUp .5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Cards stagger animation ── */
+.card {
+    animation: cardSlideIn .4s ease-out backwards;
+}
+.card:nth-child(1) { animation-delay: .05s; }
+.card:nth-child(2) { animation-delay: .1s; }
+.card:nth-child(3) { animation-delay: .15s; }
+.card:nth-child(4) { animation-delay: .2s; }
+.card:nth-child(5) { animation-delay: .25s; }
+
+@keyframes cardSlideIn {
+    from { opacity: 0; transform: translateY(15px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Stat cards pop-in ── */
+.stat-card {
+    animation: popIn .4s ease-out backwards;
+}
+.stat-card:nth-child(1) { animation-delay: .05s; }
+.stat-card:nth-child(2) { animation-delay: .1s; }
+.stat-card:nth-child(3) { animation-delay: .15s; }
+.stat-card:nth-child(4) { animation-delay: .2s; }
+
+@keyframes popIn {
+    from { opacity: 0; transform: scale(0.9) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Table row fade-in ── */
+tbody tr {
+    animation: rowFadeIn .3s ease-out backwards;
+}
+tbody tr:nth-child(1) { animation-delay: .02s; }
+tbody tr:nth-child(2) { animation-delay: .04s; }
+tbody tr:nth-child(3) { animation-delay: .06s; }
+tbody tr:nth-child(4) { animation-delay: .08s; }
+tbody tr:nth-child(5) { animation-delay: .1s; }
+tbody tr:nth-child(6) { animation-delay: .12s; }
+tbody tr:nth-child(7) { animation-delay: .14s; }
+tbody tr:nth-child(8) { animation-delay: .16s; }
+tbody tr:nth-child(9) { animation-delay: .18s; }
+tbody tr:nth-child(10) { animation-delay: .2s; }
+
+@keyframes rowFadeIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Quick action slide-in ── */
+.quick-action {
+    animation: quickActionIn .3s ease-out backwards;
+}
+.quick-action:nth-child(1) { animation-delay: .1s; }
+.quick-action:nth-child(2) { animation-delay: .15s; }
+.quick-action:nth-child(3) { animation-delay: .2s; }
+.quick-action:nth-child(4) { animation-delay: .25s; }
+
+@keyframes quickActionIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Badge pop ── */
+.badge {
+    animation: badgePop .3s ease-out backwards;
+}
+
+@keyframes badgePop {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ── Toast slide + bounce ── */
+.toast {
+    animation: toastSlide .4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes toastSlide {
+    from { opacity: 0; transform: translateY(-20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Sidebar nav hover glow ── */
+.nav-item {
+    transition: all .25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Button press effect ── */
+.btn:active {
+    transform: scale(0.97);
+}
+
+/* ── Input focus glow animation ── */
+input:focus, select:focus, textarea:focus {
+    animation: inputGlow .3s ease-out;
+}
+
+@keyframes inputGlow {
+    0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+    50% { box-shadow: 0 0 0 4px var(--accent-glow); }
+    100% { box-shadow: 0 0 0 3px var(--accent-glow), 0 0 15px rgba(255,107,157,.1); }
+}
+
+/* ── Loading shimmer ── */
+.shimmer {
+    background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-hover) 50%, var(--bg-card) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ── Page transition ── */
+.page-enter {
+    animation: pageEnter .4s ease-out;
+}
+
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Floating particles ── */
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-6px) rotate(1deg); }
+    75% { transform: translateY(-3px) rotate(-1deg); }
+}
+
+/* ── Sakura Float ── */
+@keyframes sakuraFloat {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── Pulse glow ── */
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 5px var(--accent-glow); }
+    50% { box-shadow: 0 0 20px var(--accent-glow); }
+}
+
+/* ── Spinner ── */
+.spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ═══════════════════════════════════════════════════════ */
+/* ── COMPONENTS ──                                       */
+/* ═══════════════════════════════════════════════════════ */
+
 a { color: var(--accent); text-decoration: none; transition: all .2s; }
 a:hover { color: var(--accent2); text-shadow: 0 0 8px var(--accent2-glow); }
 
-/* ── Buttons ── */
 .btn {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 8px 16px; border: none; border-radius: var(--radius);
     font-family: var(--font-ui); font-size: 13px; font-weight: 500;
-    cursor: pointer; transition: all .2s; text-decoration: none;
-    position: relative; overflow: hidden;
+    cursor: pointer; transition: all .25s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none; position: relative; overflow: hidden;
 }
 .btn::before {
     content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
@@ -103,7 +269,6 @@ a:hover { color: var(--accent2); text-shadow: 0 0 8px var(--accent2-glow); }
 .btn-lg { padding: 12px 24px; font-size: 15px; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 
-/* ── Inputs ── */
 .form-group { margin-bottom: 16px; }
 .form-group label {
     display: block; margin-bottom: 6px; font-size: 12px;
@@ -129,7 +294,6 @@ select { cursor: pointer; }
 .form-row { display: flex; gap: 16px; }
 .form-row > .form-group { flex: 1; }
 
-/* ── Cards ── */
 .card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: var(--radius-lg); padding: 20px; margin-bottom: 20px;
@@ -147,7 +311,6 @@ select { cursor: pointer; }
 }
 .card-title { font-size: 16px; font-weight: 600; }
 
-/* ── Tables ── */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 thead th {
@@ -159,12 +322,12 @@ tbody td {
     padding: 10px 12px; border-bottom: 1px solid var(--border);
     vertical-align: middle;
 }
-tbody tr { transition: all .2s; }
+tbody tr { transition: all .25s; }
 tbody tr:hover {
     background: linear-gradient(90deg, rgba(255,107,157,.05), rgba(168,85,247,.05));
+    transform: translateX(2px);
 }
 
-/* ── Badges ── */
 .badge {
     display: inline-block; padding: 3px 8px; border-radius: 20px;
     font-size: 11px; font-weight: 600; text-transform: uppercase;
@@ -175,12 +338,10 @@ tbody tr:hover {
 .badge-info { background: rgba(56,189,248,.15); color: var(--accent3); }
 .badge-neutral { background: var(--bg-input); color: var(--text-secondary); }
 
-/* ── Toast ── */
 .toast {
     padding: 12px 16px; border-radius: var(--radius); margin-bottom: 16px;
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; animation: slideIn .3s ease;
-    backdrop-filter: blur(10px);
+    font-size: 13px; backdrop-filter: blur(10px);
 }
 .toast-success { background: rgba(52,211,153,.15); border: 1px solid var(--success); color: var(--success); }
 .toast-error { background: rgba(255,68,102,.15); border: 1px solid var(--danger); color: var(--danger); }
@@ -188,18 +349,12 @@ tbody tr:hover {
 .toast-info { background: rgba(56,189,248,.15); border: 1px solid var(--accent3); color: var(--accent3); }
 .toast-close { background: none; border: none; color: inherit; cursor: pointer; font-size: 18px; }
 
-@keyframes slideIn {
-    from { transform: translateY(-10px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
-
-/* ── Pagination ── */
 .pagination { display: flex; gap: 4px; margin-top: 16px; }
 .pagination a, .pagination span {
     padding: 6px 12px; border-radius: var(--radius); font-size: 12px;
     background: var(--bg-input); color: var(--text-secondary);
     border: 1px solid var(--border); text-decoration: none;
-    transition: all .2s;
+    transition: all .25s;
 }
 .pagination a:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
 .pagination .current {
@@ -207,13 +362,11 @@ tbody tr:hover {
     color: #fff; border-color: var(--accent);
 }
 
-/* ── Code ── */
 code, .mono {
     font-family: var(--font-mono); font-size: 12px;
     background: var(--bg-input); padding: 2px 6px; border-radius: 4px;
 }
 
-/* ── Utilities ── */
 .flex { display: flex; }
 .flex-between { display: flex; justify-content: space-between; align-items: center; }
 .flex-center { display: flex; align-items: center; justify-content: center; }
@@ -236,7 +389,6 @@ code, .mono {
 .w-full { width: 100%; }
 .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; display: inline-block; }
 
-/* ── Search ── */
 .search-box { position: relative; max-width: 300px; }
 .search-box input { padding-left: 36px; }
 .search-box::before {
@@ -244,42 +396,31 @@ code, .mono {
     transform: translateY(-50%); font-size: 14px;
 }
 
-/* ── Modal ── */
 .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(13,11,26,.85); display: flex; align-items: center;
     justify-content: center; z-index: 1000;
-    animation: fadeIn .2s;
-    backdrop-filter: blur(4px);
+    animation: fadeIn .2s; backdrop-filter: blur(4px);
 }
 .modal {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: var(--radius-lg); padding: 24px; max-width: 600px;
     width: 90%; max-height: 80vh; overflow-y: auto;
     box-shadow: 0 0 40px rgba(168, 85, 247, 0.2);
+    animation: modalPop .3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .modal-header {
     display: flex; justify-content: space-between; align-items: center;
     margin-bottom: 16px; padding-bottom: 12px;
     border-bottom: 1px solid var(--border);
 }
+
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-/* ── Anime Sparkle Effect ── */
-@keyframes sparkle {
-    0%, 100% { opacity: 0; transform: scale(0); }
-    50% { opacity: 1; transform: scale(1); }
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* ── Sakura Float ── */
-@keyframes sakuraFloat {
-    0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-}
-
-/* ── Responsive ── */
 @media (max-width: 768px) {
     .sidebar { transform: translateX(-100%); position: fixed; z-index: 999; }
     .sidebar.open { transform: translateX(0); }
