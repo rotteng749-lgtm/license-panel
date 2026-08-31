@@ -16,7 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $keys = array('site_name', 'site_version', 'maintenance_mode', 'default_expiry_days', 'max_devices_per_license', 'api_rate_limit', 'allow_registration', 'webhook_url', 'download_url', 'latest_version', 'min_version', 'support_url');
+    $keys = array('site_name', 'site_version', 'maintenance_mode', 'default_expiry_days',
+        'max_devices_per_license', 'api_rate_limit', 'allow_registration', 'webhook_url',
+        'download_url', 'latest_version', 'min_version', 'support_url',
+        'upload_max_size', 'upload_base_url');
     foreach ($keys as $k) {
         if (isset($_POST[$k])) {
             set_setting($k, trim($_POST[$k]));
@@ -47,6 +50,8 @@ require_once 'includes/header.php';
     <form method="POST">
         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generate_csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
 
+        <h4 class="mb-16 text-accent">🌐 General</h4>
+
         <div class="form-row">
             <div class="form-group">
                 <label>Site Name</label>
@@ -75,6 +80,8 @@ require_once 'includes/header.php';
             </div>
         </div>
 
+        <h4 class="mb-16 mt-24 text-accent">🔑 License Defaults</h4>
+
         <div class="form-row">
             <div class="form-group">
                 <label>Default Expiry Days (0 = never)</label>
@@ -89,6 +96,8 @@ require_once 'includes/header.php';
                 <input type="number" name="api_rate_limit" value="<?php echo htmlspecialchars($settings['api_rate_limit']['setting_value'] ?? '60', ENT_QUOTES, 'UTF-8'); ?>">
             </div>
         </div>
+
+        <h4 class="mb-16 mt-24 text-accent">📦 Version & Download</h4>
 
         <div class="form-row">
             <div class="form-group">
@@ -110,6 +119,21 @@ require_once 'includes/header.php';
             <label>Support URL</label>
             <input type="url" name="support_url" value="<?php echo htmlspecialchars($settings['support_url']['setting_value'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="https://t.me/...">
         </div>
+
+        <h4 class="mb-16 mt-24 text-accent">📤 File Upload</h4>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Max Upload Size (bytes, 10485760 = 10MB)</label>
+                <input type="number" name="upload_max_size" value="<?php echo htmlspecialchars($settings['upload_max_size']['setting_value'] ?? '10485760', ENT_QUOTES, 'UTF-8'); ?>">
+            </div>
+            <div class="form-group">
+                <label>Upload Base URL (for file links)</label>
+                <input type="url" name="upload_base_url" value="<?php echo htmlspecialchars($settings['upload_base_url']['setting_value'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="https://your-domain.com">
+            </div>
+        </div>
+
+        <h4 class="mb-16 mt-24 text-accent">🔗 Webhook</h4>
 
         <div class="form-group">
             <label>Webhook URL (optional)</label>

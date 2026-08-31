@@ -134,6 +134,8 @@ function run_install() {
         'min_version'       => array('1.0.0', 'text', 'Minimum required version'),
         'download_url'      => array('', 'text', 'Default download URL'),
         'support_url'       => array('https://t.me/your_support', 'text', 'Support contact URL'),
+        'upload_max_size'   => array('10485760', 'number', 'Max upload size in bytes (10MB)'),
+        'upload_base_url'   => array('', 'text', 'Base URL for uploaded files'),
         'installed'         => array('1', 'boolean', 'Install lock'),
     );
     foreach ($defaults as $k => $v) {
