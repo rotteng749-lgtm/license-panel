@@ -1,7 +1,7 @@
 <?php
-/* © 2026 Panxcz & Freebuff */
+/* © 2026 Panxcz & Freebuff — ✨ Waifu Sidebar ✨ */
 $sidebar_items = array(
-    array('key' => 'dashboard',    'label' => '📊 Dashboard',    'url' => 'dashboard.php'),
+    array('key' => 'dashboard',    'label' => '✨ Dashboard',    'url' => 'dashboard.php'),
     array('key' => 'licenses',     'label' => '🔑 Licenses',     'url' => 'licenses.php'),
     array('key' => 'endpoints',    'label' => '🌐 Endpoints',    'url' => 'endpoints.php'),
     array('key' => 'games',        'label' => '🎮 Games',        'url' => 'games.php'),
@@ -24,7 +24,7 @@ $sidebar_items = array(
         <?php endforeach; ?>
     </nav>
     <div class="sidebar-footer">
-        <small>v<?php echo APP_VERSION; ?> — © 2026 Panxcz & Freebuff</small>
+        <small>v<?php echo APP_VERSION; ?> — Panxcz & Freebuff</small>
     </div>
 </aside>
 <script>
@@ -32,3 +32,11 @@ document.getElementById('menuToggle')?.addEventListener('click', function() {
     document.getElementById('sidebar').classList.toggle('open');
 });
 </script>
+<style>
+@keyframes sakuraFloat {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+</style>

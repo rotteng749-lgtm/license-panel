@@ -1,5 +1,5 @@
 <?php
-/* © 2026 Panxcz & Freebuff */
+/* © 2026 Panxcz & Freebuff — ✨ Waifu Login ✨ */
 require_once 'config.php';
 require_once 'includes/functions.php';
 
@@ -37,6 +37,14 @@ if (!empty($_SESSION['user_id'])) {
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐙</text></svg>">
 </head>
 <body>
+<!-- ✨ Floating Sakura Petals ✨ -->
+<div style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;">
+    <span style="position:absolute;left:10%;font-size:16px;animation:sakuraFloat 10s linear infinite;opacity:.5;">🌸</span>
+    <span style="position:absolute;left:30%;font-size:12px;animation:sakuraFloat 13s linear infinite 2s;opacity:.4;">✨</span>
+    <span style="position:absolute;left:55%;font-size:14px;animation:sakuraFloat 11s linear infinite 4s;opacity:.45;">🌸</span>
+    <span style="position:absolute;left:78%;font-size:10px;animation:sakuraFloat 14s linear infinite 1s;opacity:.35;">💫</span>
+    <span style="position:absolute;left:92%;font-size:15px;animation:sakuraFloat 12s linear infinite 3s;opacity:.4;">🌸</span>
+</div>
 <div class="login-page">
     <div class="login-card">
         <div class="login-brand">
@@ -76,11 +84,11 @@ if (!empty($_SESSION['user_id'])) {
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg">🐙 Login</button>
+            <button type="submit" class="btn btn-primary btn-lg">✨ Login ✨</button>
         </form>
 
         <div class="login-footer">
-            © 2026 Panxcz & Freebuff. All rights reserved.
+            © 2026 Panxcz & Freebuff
         </div>
     </div>
 </div>
@@ -91,5 +99,13 @@ if (!empty($_SESSION['user_id'])) {
     if (err && err.textContent.trim()) { err.style.display = 'block'; }
 })();
 </script>
+<style>
+@keyframes sakuraFloat {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+</style>
 </body>
 </html>
