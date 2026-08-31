@@ -173,22 +173,22 @@ echo "\n";
 /* ── All functions use the global $PDO ── */
 define('KEY_CHARSET', 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
 
-function generate_license_key() {
+function generate_license_key($prefix = '') {
     $chars = KEY_CHARSET;
     $len = strlen($chars);
-    $segments = array();
-    for ($s = 0; $s < 5; $s++) {
-        $seg = '';
-        for ($c = 0; $c < 5; $c++) {
-            $seg .= $chars[ord(random_bytes(1)) % $len];
-        }
-        $segments[] = $seg;
+    $body = '';
+    for ($i = 0; $i < 6; $i++) {
+        $body .= $chars[ord(random_bytes(1)) % $len];
     }
-    return implode('-', $segments);
+    if (!empty($prefix)) {
+        $prefix = strtoupper(trim($prefix, '- '));
+        return $prefix . '-' . $body;
+    }
+    return $body;
 }
 
 function validate_license_format($key) {
-    return (bool) preg_match('/^[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/', $key);
+    return (bool) preg_match('/^[A-Z2-9]{1,20}-[A-Z2-9]{6}$/', $key) || preg_match('/^[A-Z2-9]{6}$/', $key);
 }
 
 function get_setting($key, $default = null) {
@@ -334,12 +334,25 @@ function get_all_game_presets() {
 /* ════════════════════════════════════════════════════════ */
 echo "🔑 License Key Tests\n";
 
+/* Without prefix */
 $key = generate_license_key();
-test("Key format valid", validate_license_format($key));
-test("Key: $key (length=" . strlen($key) . ")", strlen($key) === 29);
+test("Key without prefix: $key", validate_license_format($key) && strlen($key) === 6);
+
+/* With prefix */
+$key_ml = generate_license_key('ML');
+test("ML key: $key_ml", preg_match('/^ML-[A-Z2-9]{6}$/', $key_ml) === 1);
+
+$key_ff = generate_license_key('FF');
+test("FF key: $key_ff", preg_match('/^FF-[A-Z2-9]{6}$/', $key_ff) === 1);
+
+/* Validate format */
+test("Validate ML-A3B4C5", validate_license_format('ML-A3B4C5'));
+test("Validate A3B4C5", validate_license_format('A3B4C5'));
+test("Reject ML-A3B4C56 (too long)", !validate_license_format('ML-A3B4C56'));
+test("Reject ML-A3B4C (too short)", !validate_license_format('ML-A3B4C'));
 
 $keys = array();
-for ($i = 0; $i < 100; $i++) { $keys[] = generate_license_key(); }
+for ($i = 0; $i < 100; $i++) { $keys[] = generate_license_key('TST'); }
 test("100 unique keys", count(array_unique($keys)) === 100);
 test("All keys valid format", count(array_filter($keys, 'validate_license_format')) === 100);
 
@@ -355,19 +368,18 @@ $result = connect_license('INVALID', 'test-device-1');
 test("Bad format → INVALID_LICENSE", $result['status'] === 'error' && $result['error_code'] === 'INVALID_LICENSE');
 
 // Banned
-// Keys must use charset: ABCDEFGHJKLMNPQRSTUVWXYZ23456789 (no 0/1/I/O)
-$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, is_banned, ban_reason) VALUES ('BAN23-BAN45-BAN67-BAN89-BANBC', 'vip', 3, 1, 'Cheating')");
-$result = connect_license('BAN23-BAN45-BAN67-BAN89-BANBC', 'test-device-1');
+$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, is_banned, ban_reason) VALUES ('BAN-A3B4C5', 'vip', 3, 1, 'Cheating')");
+$result = connect_license('BAN-A3B4C5', 'test-device-1');
 test("Banned key → BANNED", $result['status'] === 'error' && $result['error_code'] === 'BANNED');
 
 // Expired
-$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, expires_at) VALUES ('EXP23-EXP45-EXP67-EXP89-EXPBC', 'standard', 1, '2020-01-01 00:00:00')");
-$result = connect_license('EXP23-EXP45-EXP67-EXP89-EXPBC', 'test-device-1');
+$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, expires_at) VALUES ('EXP-X7Y8Z2', 'standard', 1, '2020-01-01 00:00:00')");
+$result = connect_license('EXP-X7Y8Z2', 'test-device-1');
 test("Expired key → EXPIRED", $result['status'] === 'error' && $result['error_code'] === 'EXPIRED');
 
 // Valid connect
-$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, expires_at) VALUES ('GOOD2-GD345-GD678-GD9BC-GDEF5', 'vip', 2, '2027-12-31 23:59:59')");
-$result = connect_license('GOOD2-GD345-GD678-GD9BC-GDEF5', 'test-device-1');
+$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, expires_at) VALUES ('GOOD-A3B4C5', 'vip', 2, '2027-12-31 23:59:59')");
+$result = connect_license('GOOD-A3B4C5', 'test-device-1');
 test("Valid connect → success", $result['status'] === 'success');
 test("Returns tier 'vip'", $result['tier'] === 'vip');
 test("Returns features array", is_array($result['features']) && count($result['features']) > 0);
@@ -376,28 +388,28 @@ test("devices_used = 1", $result['devices_used'] === 1);
 test("Has server_time", !empty($result['server_time']));
 
 // Same device re-connect
-$r2 = connect_license('GOOD2-GD345-GD678-GD9BC-GDEF5', 'test-device-1');
+$r2 = connect_license('GOOD-A3B4C5', 'test-device-1');
 test("Same device re-connect → success", $r2['status'] === 'success');
 test("devices_used still 1", $r2['devices_used'] === 1);
 
 // Second device
-$r3 = connect_license('GOOD2-GD345-GD678-GD9BC-GDEF5', 'test-device-2');
+$r3 = connect_license('GOOD-A3B4C5', 'test-device-2');
 test("Second device → success", $r3['status'] === 'success');
 test("devices_used now 2", $r3['devices_used'] === 2);
 
 // Device limit
-$r4 = connect_license('GOOD2-GD345-GD678-GD9BC-GDEF5', 'test-device-3');
+$r4 = connect_license('GOOD-A3B4C5', 'test-device-3');
 test("Third device → DEVICE_LIMIT", $r4['status'] === 'error' && $r4['error_code'] === 'DEVICE_LIMIT');
 
 // Maintenance mode
 set_setting('maintenance_mode', '1');
-$r5 = connect_license('GOOD2-GD345-GD678-GD9BC-GDEF5', 'test-device-5');
+$r5 = connect_license('GOOD-A3B4C5', 'test-device-5');
 test("Maintenance mode → MAINTENANCE", $r5['status'] === 'error' && $r5['error_code'] === 'MAINTENANCE');
 set_setting('maintenance_mode', '0');
 
 // Inactive license
-$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, is_active) VALUES ('INAC2-IN456-IN678-IN8BC-INDEF', 'trial', 1, 0)");
-$r6 = connect_license('INAC2-IN456-IN678-IN8BC-INDEF', 'test-device-1');
+$PDO->exec("INSERT INTO licenses (license_key, tier, max_devices, is_active) VALUES ('INAC-X7Y8Z2', 'trial', 1, 0)");
+$r6 = connect_license('INAC-X7Y8Z2', 'test-device-1');
 test("Inactive license → INACTIVE", $r6['status'] === 'error' && $r6['error_code'] === 'INACTIVE');
 
 echo "\n";

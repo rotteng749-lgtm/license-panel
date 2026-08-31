@@ -2,6 +2,21 @@
 (function() {
     'use strict';
 
+    /* ── Key Preview ── */
+    var prefixInput = document.querySelector('input[name="key_prefix"]');
+    var preview = document.getElementById('keyPreview');
+    if (prefixInput && preview) {
+        var charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        function updatePreview() {
+            var pfx = prefixInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            var body = '';
+            for (var i = 0; i < 6; i++) { body += charset[Math.floor(Math.random() * charset.length)]; }
+            preview.textContent = pfx ? pfx + '-' + body : body;
+        }
+        prefixInput.addEventListener('input', updatePreview);
+        updatePreview();
+    }
+
     /* ── Copy License Key ── */
     document.querySelectorAll('.copy-key').forEach(function(btn) {
         btn.addEventListener('click', function() {

@@ -6,23 +6,51 @@ require_once __DIR__ . '/db.php';
 /* ── License Key ── */
 define('KEY_CHARSET', 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');
 
-function generate_license_key() {
-    $chars = KEY_CHARSET;
-    $len = strlen($chars);
-    $segments = array();
-    for ($s = 0; $s < 5; $s++) {
-        $seg = '';
-        for ($c = 0; $c < 5; $c++) {
-            $randomByte = random_bytes(1);
-            $seg .= $chars[ord($randomByte) % $len];
-        }
-        $segments[] = $seg;
-    }
-    return implode('-', $segments);
+/* Game prefix map for auto-detection */
+function get_game_prefix($game_name) {
+    $map = array(
+        'Mobile Legends' => 'ML',
+        'Free Fire'      => 'FF',
+        'Free Fire MAX'  => 'FFM',
+        'PUBG Mobile'    => 'PUBG',
+        'PUBG Mobile KR' => 'PUBGKR',
+        'Call of Duty Mobile' => 'CODM',
+        'Genshin Impact' => 'GENSHIN',
+        'Blood Strike'   => 'BS',
+        'Brawl Stars'    => 'BS',
+        'Standoff 2'     => 'SO2',
+        'Honor of Kings' => 'HOK',
+        'Apex Legends Mobile' => 'APEX',
+        'Arena of Valor' => 'AOV',
+    );
+    return isset($map[$game_name]) ? $map[$game_name] : strtoupper(preg_replace('/[^A-Za-z]/', '', $game_name));
 }
 
+/**
+ * Generate license key
+ * Format: PREFIX-XXXXXX (short + clean)
+ * Examples: ML-A3B4C5, FF-X7Y8Z2, PANXCZ-K9M2N4
+ */
+function generate_license_key($prefix = '') {
+    $chars = KEY_CHARSET;
+    $len = strlen($chars);
+    $body = '';
+    for ($i = 0; $i < 6; $i++) {
+        $body .= $chars[ord(random_bytes(1)) % $len];
+    }
+    if (!empty($prefix)) {
+        $prefix = strtoupper(trim($prefix, '- '));
+        return $prefix . '-' . $body;
+    }
+    return $body;
+}
+
+/**
+ * Validate license key format
+ * Accepts: PREFIX-XXXXXX or XXXXXX (6-20 chars total)
+ */
 function validate_license_format($key) {
-    return (bool) preg_match('/^[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/', $key);
+    return (bool) preg_match('/^[A-Z2-9]{1,20}-[A-Z2-9]{6}$/', $key) || preg_match('/^[A-Z2-9]{6}$/', $key);
 }
 
 function find_license($key) {

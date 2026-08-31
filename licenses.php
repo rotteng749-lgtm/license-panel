@@ -27,10 +27,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $game_name = sanitize_string($_POST['game_name'] ?? '', 50);
         $tool_name = sanitize_string($_POST['tool_name'] ?? '', 50);
         $custom_features = $_POST['custom_features'] ?? null;
+        $key_prefix = sanitize_string($_POST['key_prefix'] ?? '', 20);
+
+        /* Auto-detect prefix from game if not provided */
+        if (empty($key_prefix) && !empty($game_name)) {
+            $key_prefix = get_game_prefix($game_name);
+        }
 
         $generated = array();
         for ($i = 0; $i < $count; $i++) {
-            $key = generate_license_key();
+            $key = generate_license_key($key_prefix);
             $expires = $days > 0 ? date('Y-m-d H:i:s', time() + $days * 86400) : null;
             $features = $custom_features ? json_encode(explode(',', $custom_features)) : null;
 
@@ -38,8 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute(array($key, $label ?: null, $game_package ?: null, $game_name ?: null, $tool_name ?: null, $tier, $max_devices, $expires, $features));
             $generated[] = $key;
         }
-        log_activity($_SESSION['user_id'], 'license_generate', $count . ' keys', 'Tier: ' . $tier);
-        $_SESSION['flash'] = '✅ Generated ' . $count . ' license key(s)';
+        log_activity($_SESSION['user_id'], 'license_generate', $count . ' keys', 'Tier: ' . $tier . ' Prefix: ' . $key_prefix);
+        $_SESSION['flash'] = '✅ Generated ' . $count . ' license key(s): ' . implode(', ', array_slice($generated, 0, 5)) . (count($generated) > 5 ? '...' : '');
         $_SESSION['flash_type'] = 'success';
         header('Location: licenses.php');
         exit;
@@ -342,14 +348,19 @@ require_once 'includes/header.php';
 
             <div class="form-row">
                 <div class="form-group">
+                    <label>Key Prefix (auto from game if empty)</label>
+                    <input type="text" name="key_prefix" placeholder="ML, FF, PUBG, CUSTOM..." maxlength="20" style="text-transform:uppercase;">
+                    <small class="text-muted">Preview: <span id="keyPreview" class="text-accent text-mono">ML-A3B4C5</span></small>
+                </div>
+                <div class="form-group">
                     <label>Game Name</label>
-                    <select name="game_name" onchange="this.form.game_package.value=this.options[this.selectedIndex].getAttribute('data-pkg')||''">
-                        <option value="">— None —</option>
+                    <select name="game_name" onchange="var pkg=this.options[this.selectedIndex].getAttribute('data-pkg')||'';this.form.game_package.value=pkg;var gp=this.options[this.selectedIndex].getAttribute('data-prefix')||'';if(gp&&!this.form.key_prefix.value)this.form.key_prefix.value=gp;">
+                        <option value="" data-prefix="">— None —</option>
                         <?php
                         $presets = get_all_game_presets();
                         foreach ($presets as $p): ?>
-                            <option value="<?php echo htmlspecialchars($p['game_name'], ENT_QUOTES, 'UTF-8'); ?>" data-pkg="<?php echo htmlspecialchars($p['game_package'], ENT_QUOTES, 'UTF-8'); ?>">
-                                <?php echo htmlspecialchars($p['game_name'], ENT_QUOTES, 'UTF-8'); ?>
+                            <option value="<?php echo htmlspecialchars($p['game_name'], ENT_QUOTES, 'UTF-8'); ?>" data-pkg="<?php echo htmlspecialchars($p['game_package'], ENT_QUOTES, 'UTF-8'); ?>" data-prefix="<?php echo htmlspecialchars(get_game_prefix($p['game_name']), ENT_QUOTES, 'UTF-8'); ?>">
+                                <?php echo htmlspecialchars($p['game_name'], ENT_QUOTES, 'UTF-8'); ?> (<?php echo htmlspecialchars(get_game_prefix($p['game_name']), ENT_QUOTES, 'UTF-8'); ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>

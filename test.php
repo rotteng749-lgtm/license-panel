@@ -97,16 +97,33 @@ test("Functions: get_cheat_feature_categories()", strpos($functions, 'function g
 echo "\n🔑 License Key Generation\n";
 require_once __DIR__ . '/includes/functions.php';
 
+/* Test without prefix */
 $key = generate_license_key();
-test("Key format: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX", preg_match('/^[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}-[A-Z2-9]{5}$/', $key) === 1);
-test("Key length = 29", strlen($key) === 29);
+test("Key without prefix: $key (6 chars)", strlen($key) === 6 && preg_match('/^[A-Z2-9]{6}$/', $key) === 1);
 test("No ambiguous chars (O/0/I/1)", preg_match('/[O0I1]/', $key) === 0);
+
+/* Test with prefix */
+$key_ml = generate_license_key('ML');
+test("ML key: $key_ml", preg_match('/^ML-[A-Z2-9]{6}$/', $key_ml) === 1);
+
+$key_ff = generate_license_key('FF');
+test("FF key: $key_ff", preg_match('/^FF-[A-Z2-9]{6}$/', $key_ff) === 1);
+
+$key_custom = generate_license_key('PANXCZ');
+test("PANXCZ key: $key_custom", preg_match('/^PANXCZ-[A-Z2-9]{6}$/', $key_custom) === 1);
+
+/* Validate format */
+test("Validate ML-A3B4C5", validate_license_format('ML-A3B4C5'));
+test("Validate A3B4C5", validate_license_format('A3B4C5'));
+test("Reject ML-A3B4C56 (too long body)", !validate_license_format('ML-A3B4C56'));
+test("Reject ML-A3B4C (too short body)", !validate_license_format('ML-A3B4C'));
 
 $keys = array();
 for ($i = 0; $i < 100; $i++) {
-    $keys[] = generate_license_key();
+    $keys[] = generate_license_key('TEST');
 }
-test("100 unique keys generated", count(array_unique($keys)) === 100);
+test("100 unique TEST keys generated", count(array_unique($keys)) === 100);
+test("All TEST keys valid format", count(array_filter($keys, 'validate_license_format')) === 100);
 
 /* ── 5. Template Rendering ── */
 echo "\n📝 Template Rendering\n";
