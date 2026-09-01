@@ -5,19 +5,19 @@ if (basename($_SERVER['SCRIPT_FILENAME']) === 'config.php') {
     exit('Forbidden');
 }
 
-/* ── Database ── */
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'license_panel');
-define('DB_USER', 'license_user');
-define('DB_PASS', 'test_pass_123');
+/* ── Database (ByetHost) ── */
+define('DB_HOST', 'sql113.byethost33.com');
+define('DB_NAME', 'b33_42792235_kont');
+define('DB_USER', 'b33_42792235');
+define('DB_PASS', 'Opanxxc8890');
 
 /* ── App ── */
-define('APP_NAME', '🐙 License Panel');
+define('APP_NAME', '🎮 Panxcz Store');
 define('APP_VERSION', '1.0.0');
-define('APP_URL', 'https://your-domain.com');  // ← edit this
+define('APP_URL', 'http://p-panxcz.byethost33.com');
 
 /* ── Secret ── */
-define('SECRET_KEY', 'CHANGE_ME_TO_RANDOM_32_CHARS!');  // ← edit this
+define('SECRET_KEY', 'panxcz_secret_key_2026_!@#$%^&*');
 
 /* ── Paths ── */
 define('BASE_PATH', dirname(__FILE__));
